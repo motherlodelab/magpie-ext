@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Send to Magpie — Options</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="options">
+    <header class="header">
+      <span class="brand">Send to Magpie — Pairing &amp; Settings</span>
+      <span id="conn-badge" class="badge">Not tested</span>
+    </header>
+
+    <section class="card">
+      <span class="label">Extension Origin (copy into Magpie Desktop → Settings → Integrations)</span>
+      <div class="row">
+        <input id="ext-origin" class="input input--mono" type="text" readonly />
+        <button id="btn-copy-origin" class="btn" type="button">Copy</button>
+      </div>
+      <p class="help">
+        Extension ID: <code id="ext-id"></code>. Magpie Desktop only accepts bridge requests
+        from your explicitly paired extension origin.
+      </p>
+    </section>
+
+    <form id="settings-form" class="card">
+      <label class="label" for="port-input">Desktop Loopback Port (127.0.0.1)</label>
+      <input
+        id="port-input"
+        class="input input--mono"
+        type="number"
+        min="1"
+        max="65535"
+        step="1"
+        required
+      />
+
+      <label class="label" for="token-input">Bearer Pairing Token</label>
+      <div class="row">
+        <input
+          id="token-input"
+          class="input input--mono"
+          type="password"
+          placeholder="Paste token from Magpie Desktop → Settings → Integrations"
+          autocomplete="off"
+        />
+        <button id="btn-toggle-token" class="btn" type="button">Show</button>
+      </div>
+
+      <label class="label" for="mode-select">Transport Mode</label>
+      <select id="mode-select" class="select">
+        <option value="auto">Auto (Bridge when paired, fallback to magpie://)</option>
+        <option value="deeplink">Deep Link only (magpie:// — no HTTP bridge)</option>
+        <option value="bridge">Desktop Bridge only (http://127.0.0.1)</option>
+      </select>
+
+      <div class="row">
+        <button id="btn-save" class="btn btn--primary" type="submit">Save Settings</button>
+        <button id="btn-test" class="btn" type="button">Test Connection</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <footer class="footer">
+      <span>Permissions: activeTab, contextMenus, storage, scripting + 127.0.0.1 only</span>
+      <span>Zero telemetry</span>
+    </footer>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

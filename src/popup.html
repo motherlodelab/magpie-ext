@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Send to Magpie</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="popup">
+    <header class="header">
+      <span class="brand">Send to Magpie</span>
+      <span id="health-badge" class="badge">Checking…</span>
+    </header>
+
+    <section class="card">
+      <span class="label">Active Tab</span>
+      <div id="tab-url" class="url-preview">Loading active tab…</div>
+    </section>
+
+    <section class="actions-grid">
+      <button id="btn-scrape" class="btn btn--primary" type="button">Scrape</button>
+      <button id="btn-crawl" class="btn" type="button">Crawl</button>
+    </section>
+
+    <button id="btn-dom" class="btn btn--full" type="button">
+      Send Rendered Selection / DOM
+    </button>
+
+    <section class="card">
+      <label class="label" for="research-input">Research Query</label>
+      <div class="row">
+        <input
+          id="research-input"
+          class="input"
+          type="text"
+          placeholder="Topic or question…"
+          autocomplete="off"
+        />
+        <button id="btn-research" class="btn" type="button">Research</button>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <span>Zero telemetry · Local only</span>
+      <button id="btn-options" class="link-btn" type="button">Options</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

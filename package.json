@@ -1,0 +1,21 @@
+{
+  "name": "magpie-ext",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Send to Magpie — MV3 browser extension for Chrome, Firefox, and Brave. Zero telemetry, minimal activeTab permissions.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "pack": "node scripts/pack.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
