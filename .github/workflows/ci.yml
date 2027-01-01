@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck, build, validate manifests, and test
+        run: |
+          pnpm run typecheck
+          pnpm run build
+          pnpm run validate:manifest
+          pnpm test
+
+      - name: Pack Chrome, Firefox, and AMO source archives
+        run: |
+          pnpm run pack
+          pnpm run pack:source
+
+      - name: Verify AMO reproducible source build
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/h7r-ext-repro
+          mkdir -p /tmp/h7r-ext-repro
+          unzip -q dist/magpie-ext-source.zip -d /tmp/h7r-ext-repro
+          (
+            cd /tmp/h7r-ext-repro
+            pnpm install --frozen-lockfile
+            pnpm run build
+            pnpm run validate:manifest
+          )
+          diff -rq /tmp/h7r-ext-repro/dist/firefox dist/firefox
+          rm -rf /tmp/h7r-ext-repro
