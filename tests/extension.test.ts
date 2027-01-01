@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -567,6 +568,51 @@ describe("manifest & privacy invariants (Chrome + Firefox MV3)", () => {
           ).toBe(true);
         }
       }
+    }
+  });
+});
+
+describe("pre-publish hygiene (LICENSE & AMO source archive)", () => {
+  it("ships an MIT LICENSE file for Motherlode Lab", () => {
+    const licensePath = path.join(REPO_ROOT, "LICENSE");
+    expect(fs.existsSync(licensePath), "LICENSE must exist at repo root").toBe(true);
+    const content = fs.readFileSync(licensePath, "utf8");
+    expect(content).toContain("MIT License");
+    expect(content).toContain("Copyright (c) 2026-2027 Motherlode Lab");
+    expect(content).toContain("Permission is hereby granted, free of charge");
+  });
+
+  it("pack:source builds dist/magpie-ext-source.zip with required sources and zero node_modules/dist/.git", () => {
+    const scriptPath = path.join(REPO_ROOT, "scripts", "pack-source.mjs");
+    expect(fs.existsSync(scriptPath), "scripts/pack-source.mjs must exist").toBe(true);
+
+    execFileSync(process.execPath, [scriptPath], { cwd: REPO_ROOT, stdio: "pipe" });
+
+    const zipPath = path.join(REPO_ROOT, "dist", "magpie-ext-source.zip");
+    expect(fs.existsSync(zipPath), "dist/magpie-ext-source.zip must be created").toBe(true);
+
+    const listing = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" })
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    expect(listing.some((entry) => entry.startsWith("src/"))).toBe(true);
+    expect(listing.some((entry) => entry.startsWith("scripts/"))).toBe(true);
+    expect(listing.some((entry) => entry.startsWith("assets/"))).toBe(true);
+    expect(listing).toContain("manifest.chrome.json");
+    expect(listing).toContain("package.json");
+    expect(listing).toContain("pnpm-lock.yaml");
+    expect(listing).toContain("pnpm-workspace.yaml");
+    expect(listing).toContain("tsconfig.json");
+    expect(listing).toContain("README.md");
+    expect(listing).toContain("LICENSE");
+
+    for (const entry of listing) {
+      expect(entry.startsWith("node_modules/"), `unexpected node_modules entry: ${entry}`).toBe(
+        false,
+      );
+      expect(entry.startsWith("dist/"), `unexpected dist entry: ${entry}`).toBe(false);
+      expect(entry.startsWith(".git/"), `unexpected .git entry: ${entry}`).toBe(false);
     }
   });
 });
